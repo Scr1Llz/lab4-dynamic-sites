@@ -3,17 +3,24 @@ package ru.lab;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.openqa.selenium.By;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.Duration;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class SeleniumTest {
 
@@ -38,6 +45,47 @@ public class SeleniumTest {
 
         } catch (Throwable error) {
             saveScreenshot("title_failure");
+            throw error;
+        }
+    }
+
+    @Test
+    public void educationalStandardsTest() throws Throwable {
+        try {
+            driver.get(URL);
+
+            WebDriverWait wait =
+                    new WebDriverWait(driver, Duration.ofSeconds(10));
+
+            WebElement firstLi = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(
+                            By.xpath("//*[@id='jsddm']/li[1]")
+                    )
+            );
+
+            Actions action = new Actions(driver);
+            action.moveToElement(firstLi).perform();
+
+            WebElement targetMenuItem = wait.until(
+                    ExpectedConditions.elementToBeClickable(
+                            By.xpath("//*[@id='jsddm']/li[1]//ul/li[contains(., 'Образовательные стандарты')]")
+                    )
+            );
+
+            targetMenuItem.click();
+
+            wait.until(ExpectedConditions.urlContains("eduStandarts"));
+
+            wait.until(
+                    ExpectedConditions.titleContains("Образовательные стандарты")
+            );
+
+            assertTrue(driver.getCurrentUrl().contains("eduStandarts"));
+
+            saveScreenshot("education_standards_success");
+
+        } catch (Throwable error) {
+            saveScreenshot("education_standards_failure");
             throw error;
         }
     }
