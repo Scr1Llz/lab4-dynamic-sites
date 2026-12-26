@@ -90,6 +90,43 @@ public class SeleniumTest {
         }
     }
 
+        @Test
+    public void searchTest() throws Throwable {
+        try {
+            driver.get(URL);
+
+            WebDriverWait wait =
+                    new WebDriverWait(driver, Duration.ofSeconds(10));
+
+            WebElement searchField = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(
+                            By.name("query")
+                    )
+            );
+
+            searchField.sendKeys("отпуск");
+            searchField.submit();
+
+            wait.until(ExpectedConditions.urlContains("/search/"));
+
+            wait.until(
+                    ExpectedConditions.numberOfElementsToBeMoreThan(
+                            By.cssSelector("h4 a"), 0
+                    )
+            );
+
+            assertTrue(
+                    driver.findElements(By.cssSelector("h4 a")).size() > 0
+            );
+
+            saveScreenshot("search_success");
+
+        } catch (Throwable error) {
+            saveScreenshot("search_failure");
+            throw error;
+        }
+    }
+
     private void saveScreenshot(String name) {
         try {
             Path directory = Paths.get("..", "screenshots", "task1");
